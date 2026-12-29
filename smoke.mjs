@@ -1,0 +1,22 @@
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch({headless:true,channel:"msedge"});
+const page = await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+await page.goto('http://127.0.0.1:5173');
+await page.getByRole('button',{name:'NO',exact:true}).click();
+await page.getByRole('button',{name:'TRY AGAIN',exact:true}).click();
+await page.getByRole('button',{name:'YES',exact:true}).click();
+await page.getByRole('button',{name:'YES!',exact:true}).click();
+await page.getByRole('button',{name:'BLOW THE CANDLES',exact:true}).click();
+await page.getByRole('button',{name:'OPEN YOUR NEXT SURPRISE →',exact:true}).click();
+await page.getByRole('button',{name:'THERE’S MORE →',exact:true}).click();
+for(let i=1;i<=3;i++) {await page.getByRole('button',{name:new RegExp('Open gift '+i)}).click(); if(i===3) await page.getByRole('button',{name:'ANOTHER LITTLE WISH ✧',exact:true}).click(); await page.getByRole('button',{name:'← Back to your gifts',exact:true}).click();}
+await page.getByRole('button',{name:'One last thing →',exact:true}).click();
+await page.getByRole('button',{name:'LET’S DO IT AGAIN ↻',exact:true}).click();
+await page.getByRole('button',{name:'NO',exact:true}).waitFor(); await page.waitForTimeout(600); await page.screenshot({path:'desktop-preview.png',fullPage:true});
+await page.setViewportSize({width:390,height:844});
+await page.screenshot({path:'mobile-preview.png',fullPage:true});
+if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw Error('Mobile horizontal overflow');
+if(errors.length) throw Error(errors.join('\n'));
+console.log('PASS: invitation, retry, confirmation, candles, greeting, all gifts, wishes, finale, restart, mobile overflow; no browser errors.');
+await browser.close();
